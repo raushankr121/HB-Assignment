@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   TouchableOpacity,
   ScrollView,
@@ -35,6 +36,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         .join('')
         .toUpperCase()
         .slice(0, 2)
+    : user?.email
+    ? user.email[0].toUpperCase()
     : 'HB';
 
   return (
@@ -113,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <Text style={styles.sectionHeading}>ORGANIZATION</Text>
         <View style={styles.orgInfoBox}>
-          <Text style={styles.orgName}>{user?.organization || 'HBPLUS Inc.'}</Text>
+          <Text style={styles.orgName}>{user?.organization || 'HBPLUS Fitness & Health'}</Text>
           <Text style={styles.orgDomain}>Domain: {user?.domain || 'hbplus.fit'}</Text>
         </View>
       </ScrollView>
@@ -122,14 +125,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <View style={styles.bottomSection}>
         <View style={styles.userProfileRow}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
+            {user?.photoURL ? (
+              <Image source={{ uri: user.photoURL }} style={styles.avatarImage} />
+            ) : (
+              <Text style={styles.avatarText}>{initials}</Text>
+            )}
           </View>
           <View style={styles.userDetails}>
             <Text style={styles.userName} numberOfLines={1}>
-              {user?.displayName || 'Alex Morgan'}
+              {user?.displayName || 'HBPLUS Staff'}
             </Text>
             <Text style={styles.userEmail} numberOfLines={1}>
-              {user?.email || 'alex.morgan@hbplus.fit'}
+              {user?.email || 'user@hbplus.fit'}
             </Text>
             <View style={styles.roleContainer}>
               <View style={styles.roleDot} />
@@ -299,6 +306,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
   },
   avatarText: {
     color: colors.white,

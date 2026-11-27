@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   TouchableOpacity,
   Platform,
@@ -9,7 +10,6 @@ import {
 import { Card } from './Card';
 import { colors, spacing, borderRadius } from '../config/theme';
 import { User } from '../types';
-import { MOCK_ACCOUNT_DETAILS } from '../config/mockData';
 
 interface UserProfileCardProps {
   user: User | null;
@@ -24,7 +24,17 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
         .join('')
         .toUpperCase()
         .slice(0, 2)
+    : user?.email
+    ? user.email[0].toUpperCase()
     : 'HB';
+
+  const accountDetails = [
+    { label: 'Authorized Corporate Domain', value: '@hbplus.fit', highlight: true },
+    { label: 'Identity Provider', value: 'Firebase Google OAuth 2.0' },
+    { label: 'Email Verification', value: 'Verified by Google' },
+    { label: 'Account Identifier (UID)', value: user?.id || '—' },
+    { label: 'Session Status', value: 'Active & Verified' },
+  ];
 
   return (
     <View style={styles.container}>
@@ -33,7 +43,11 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
         <View style={styles.profileTopRow}>
           <View style={styles.avatarWrapper}>
             <View style={styles.avatarLarge}>
-              <Text style={styles.avatarLargeText}>{initials}</Text>
+              {user?.photoURL ? (
+                <Image source={{ uri: user.photoURL }} style={styles.avatarLargeImage} />
+              ) : (
+                <Text style={styles.avatarLargeText}>{initials}</Text>
+              )}
             </View>
             <View style={styles.onlineBadge} />
           </View>
@@ -41,7 +55,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
           <View style={styles.profileTextInfo}>
             <View style={styles.nameRow}>
               <Text style={styles.displayName}>
-                {user?.displayName || 'Alex Morgan'}
+                {user?.displayName || 'HBPLUS Staff Member'}
               </Text>
               <View
                 style={[
@@ -62,11 +76,11 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
             </View>
 
             <Text style={styles.emailText}>
-              {user?.email || 'alex.morgan@hbplus.fit'}
+              {user?.email || 'user@hbplus.fit'}
             </Text>
 
             <Text style={styles.deptText}>
-              {user?.department || 'Digital Infrastructure & Security'} • {user?.organization || 'HBPLUS Inc.'}
+              {user?.department || 'Authorized Staff'} • {user?.organization || 'HBPLUS Fitness & Health Corp.'}
             </Text>
           </View>
         </View>
@@ -78,15 +92,15 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Account Status</Text>
+            <Text style={styles.statLabel}>Domain Access</Text>
             <Text style={[styles.statValue, { color: colors.success }]}>
-              Verified Staff
+              @hbplus.fit
             </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statBox}>
-            <Text style={styles.statLabel}>Identity Mode</Text>
-            <Text style={styles.statValue}>Google Workspace</Text>
+            <Text style={styles.statLabel}>Auth System</Text>
+            <Text style={styles.statValue}>Google Firebase</Text>
           </View>
         </View>
       </Card>
@@ -94,19 +108,19 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
       {/* Account Details Information Card */}
       <Card style={styles.detailsCard}>
         <View style={styles.detailsHeader}>
-          <Text style={styles.detailsTitle}>Enterprise Account Information</Text>
+          <Text style={styles.detailsTitle}>Enterprise Identity & Security Specifications</Text>
           <View style={styles.pillContainer}>
-            <Text style={styles.pillText}>Google SSO Ready</Text>
+            <Text style={styles.pillText}>Google OAuth Verified</Text>
           </View>
         </View>
 
         <View style={styles.infoList}>
-          {MOCK_ACCOUNT_DETAILS.map((detail, index) => (
+          {accountDetails.map((detail, index) => (
             <View
               key={index}
               style={[
                 styles.infoRow,
-                index === MOCK_ACCOUNT_DETAILS.length - 1 && styles.infoRowLast,
+                index === accountDetails.length - 1 && styles.infoRowLast,
               ]}
             >
               <Text style={styles.infoLabel}>{detail.label}</Text>
@@ -115,6 +129,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
                   styles.infoValue,
                   detail.highlight && styles.infoValueHighlight,
                 ]}
+                numberOfLines={1}
               >
                 {detail.value}
               </Text>
@@ -123,15 +138,15 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
         </View>
       </Card>
 
-      {/* Notice Banner */}
-      <View style={styles.demoNoticeCard}>
-        <View style={styles.noticeIconBox}>
-          <Text style={styles.noticeIcon}>ℹ</Text>
+      {/* Security Status Card */}
+      <View style={styles.securityStatusCard}>
+        <View style={styles.securityIconBox}>
+          <Text style={styles.securityIcon}>🔒</Text>
         </View>
-        <View style={styles.noticeContent}>
-          <Text style={styles.noticeTitle}>Phase 2 Frontend UI Demonstration</Text>
-          <Text style={styles.noticeDescription}>
-            This screen displays mock identity state. Real Google OAuth and Firebase Authentication token exchange will be connected in Phase 3.
+        <View style={styles.securityContent}>
+          <Text style={styles.securityTitle}>Domain Restricted Session</Text>
+          <Text style={styles.securityDescription}>
+            Your active session is protected by strict domain validation. Any non-@hbplus.fit account attempting to access this system is automatically terminated.
           </Text>
         </View>
       </View>
@@ -176,6 +191,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
+  },
+  avatarLargeImage: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
   },
   avatarLargeText: {
     color: colors.white,
@@ -334,45 +355,44 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textPrimary,
     fontWeight: '600',
+    maxWidth: 260,
   },
   infoValueHighlight: {
     color: colors.primary,
     fontWeight: '700',
   },
-  demoNoticeCard: {
+  securityStatusCard: {
     flexDirection: 'row',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F8FAFC',
     borderRadius: borderRadius.md,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: '#E2E8F0',
     padding: spacing.md,
     marginBottom: spacing.xl,
     gap: spacing.md,
     alignItems: 'center',
   },
-  noticeIconBox: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.primaryLight,
+  securityIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#EFF6FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  noticeIcon: {
-    color: colors.white,
+  securityIcon: {
     fontSize: 16,
-    fontWeight: '700',
   },
-  noticeContent: {
+  securityContent: {
     flex: 1,
   },
-  noticeTitle: {
+  securityTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.textPrimary,
     marginBottom: 2,
   },
-  noticeDescription: {
+  securityDescription: {
     fontSize: 12,
     color: colors.textSecondary,
     lineHeight: 18,

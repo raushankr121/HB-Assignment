@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -20,12 +20,29 @@ import { useAuth } from '../src/context';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { signInWithGoogleMock, isLoading } = useAuth();
+  const {
+    signInWithGoogle,
+    isLoading,
+    error,
+    isAuthenticated,
+    clearError,
+  } = useAuth();
+
+  // If already authenticated and verified, redirect to dashboard
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      router.replace('/dashboard');
+    }
+  }, [isAuthenticated, isLoading]);
 
   const handleGoogleSignIn = async () => {
-    // Temporary UI Demonstration: simulates Google login & redirects to Dashboard
-    await signInWithGoogleMock();
-    router.replace('/dashboard');
+    clearError();
+    try {
+      await signInWithGoogle();
+      router.replace('/dashboard');
+    } catch {
+      // Error is captured in AuthContext and displayed in the error banner
+    }
   };
 
   return (
@@ -57,11 +74,33 @@ export default function LoginScreen() {
               </Text>
             </View>
 
+            {/* Error Message Banner */}
+            {error && (
+              <View style={styles.errorBanner}>
+                <View style={styles.errorIconBox}>
+                  <Text style={styles.errorIcon}>⚠️</Text>
+                </View>
+                <View style={styles.errorContent}>
+                  <Text style={styles.errorTitle}>Authentication Error</Text>
+                  <Text style={styles.errorText}>{error}</Text>
+                </View>
+                <TouchableOpacity
+                  onPress={clearError}
+                  style={styles.errorDismiss}
+                  accessibilityRole="button"
+                  accessibilityLabel="Dismiss error"
+                >
+                  <Text style={styles.errorDismissText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
             {/* Google Sign-In Button */}
             <GoogleLoginButton
               onPress={handleGoogleSignIn}
               isLoading={isLoading}
-              title="Sign in with Google"
+              disabled={isLoading}
+              title={isLoading ? 'Signing in...' : 'Sign in with Google'}
               style={styles.googleButton}
             />
 
@@ -76,11 +115,11 @@ export default function LoginScreen() {
               </Text>
             </View>
 
-            {/* Phase 2 UI Demo Notice */}
-            <View style={styles.previewNotice}>
-              <Text style={styles.previewNoticeTitle}>Phase 2 Frontend Preview</Text>
-              <Text style={styles.previewNoticeBody}>
-                This Google Sign-In button is an interactive UI demonstration. Clicking it navigates to the Dashboard using mock staff credentials.
+            {/* Security Notice */}
+            <View style={styles.securityNotice}>
+              <Text style={styles.securityNoticeTitle}>Enterprise Identity Protection</Text>
+              <Text style={styles.securityNoticeBody}>
+                Accounts from external domains (including personal @gmail.com or other organizations) will be automatically rejected.
               </Text>
             </View>
           </Card>
@@ -182,6 +221,45 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
   },
+  errorBanner: {
+    flexDirection: 'row',
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+  },
+  errorIconBox: {
+    marginTop: 1,
+  },
+  errorIcon: {
+    fontSize: 14,
+  },
+  errorContent: {
+    flex: 1,
+  },
+  errorTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.danger,
+    marginBottom: 2,
+  },
+  errorText: {
+    fontSize: 12,
+    color: '#991B1B',
+    lineHeight: 17,
+  },
+  errorDismiss: {
+    padding: 2,
+  },
+  errorDismissText: {
+    fontSize: 14,
+    color: '#991B1B',
+    fontWeight: '600',
+  },
   googleButton: {
     marginTop: spacing.xs,
     marginBottom: spacing.md,
@@ -213,22 +291,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.primary,
   },
-  previewNotice: {
-    backgroundColor: '#FFFBEB',
+  securityNotice: {
+    backgroundColor: '#F8FAFC',
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: '#E2E8F0',
     borderRadius: borderRadius.sm,
     padding: spacing.sm + 2,
   },
-  previewNoticeTitle: {
+  securityNoticeTitle: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#92400E',
+    color: colors.textPrimary,
     marginBottom: 2,
   },
-  previewNoticeBody: {
+  securityNoticeBody: {
     fontSize: 11,
-    color: '#B45309',
+    color: colors.textSecondary,
     lineHeight: 15,
   },
   footerSection: {

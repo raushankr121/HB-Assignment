@@ -21,7 +21,7 @@ export interface AuthState {
 }
 
 export interface AuthContextType extends AuthState {
-  signIn: (email?: string) => Promise<void>;
-  signInWithGoogleMock: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
+  clearError: () => void;
 }

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
@@ -32,6 +33,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         .join('')
         .toUpperCase()
         .slice(0, 2)
+    : user?.email
+    ? user.email[0].toUpperCase()
     : 'HB';
 
   return (
@@ -81,11 +84,18 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         {!isMobile && (
           <View style={styles.userPill}>
             <View style={styles.avatarCircle}>
-              <Text style={styles.avatarInitials}>{initials}</Text>
+              {user?.photoURL ? (
+                <Image
+                  source={{ uri: user.photoURL }}
+                  style={styles.avatarPhoto}
+                />
+              ) : (
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              )}
             </View>
             <View style={styles.userInfo}>
               <Text style={styles.userName} numberOfLines={1}>
-                {user?.displayName || 'Authorized User'}
+                {user?.displayName || 'HBPLUS Team Member'}
               </Text>
               <Text style={styles.userEmail} numberOfLines={1}>
                 {user?.email || 'user@hbplus.fit'}
@@ -192,6 +202,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  avatarPhoto: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
   },
   avatarInitials: {
     color: colors.white,

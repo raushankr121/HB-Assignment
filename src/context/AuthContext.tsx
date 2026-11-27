@@ -1,38 +1,44 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from 'react';
 import { AuthContextType, User } from '../types';
-import { MOCK_USER } from '../config/mockData';
+import { AuthService } from '../services';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(MOCK_USER);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  const signIn = async (email?: string) => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      setUser({
-        ...MOCK_USER,
-        email: email || MOCK_USER.email,
-      });
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Authentication failed');
-    } finally {
+  useEffect(() => {
+    // Listen to real-time Firebase authentication state changes
+    const unsubscribe = AuthService.onAuthStateChanged((appUser) => {
+      setUser(appUser);
       setIsLoading(false);
-    }
-  };
+    });
 
-  const signInWithGoogleMock = async () => {
+    return () => unsubscribe();
+  }, []);
+
+  const signInWithGoogle = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      // Simulate realistic async Google sign-in response (UI placeholder)
-      await new Promise((resolve) => setTimeout(resolve, 600));
-      setUser(MOCK_USER);
+      const authenticatedUser = await AuthService.signInWithGoogle();
+      setUser(authenticatedUser);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Google Sign-In failed');
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Authentication failed. Please try again.';
+      setError(message);
+      setUser(null);
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -40,12 +46,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const signOut = async () => {
     setIsLoading(true);
+    setError(null);
     try {
+      await AuthService.signOut();
       setUser(null);
-      setError(null);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Sign out failed.';
+      setError(message);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const clearError = () => {
+    setError(null);
   };
 
   return (
@@ -55,9 +70,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isAuthenticated: !!user,
         isLoading,
         error,
-        signIn,
-        signInWithGoogleMock,
+        signInWithGoogle,
         signOut,
+        clearError,
       }}
     >
       {children}

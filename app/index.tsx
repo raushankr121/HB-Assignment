@@ -15,9 +15,11 @@ import {
 } from '../src/components';
 import { colors, spacing, borderRadius } from '../src/config/theme';
 import { getPlatformName } from '../src/utils';
+import { useAuth } from '../src/context';
 
 export default function LandingScreen() {
   const router = useRouter();
+  const { isAuthenticated, user } = useAuth();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -44,46 +46,54 @@ export default function LandingScreen() {
               </Text>
             </View>
             <View style={styles.versionBadge}>
-              <Text style={styles.versionBadgeText}>Phase 2: Frontend UI</Text>
+              <Text style={styles.versionBadgeText}>Phase 3: Firebase Auth</Text>
             </View>
           </View>
 
           {/* Architecture Card */}
           <Card style={styles.cardSpacing}>
-            <Text style={styles.cardHeader}>Phase 2 Implementation Overview</Text>
+            <Text style={styles.cardHeader}>Firebase Authentication & Security</Text>
             <Text style={styles.cardBody}>
-              Complete frontend UI layout, corporate design system, responsive desktop sidebar, mobile navigation, and Google Sign-In presentation.
+              Live Firebase Authentication integration featuring official Google OAuth, strict corporate domain enforcement, and Expo Router route guards.
             </Text>
 
             <View style={styles.featureGrid}>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>
-                <Text style={styles.featureText}>Corporate Login & Google SSO Button</Text>
+                <Text style={styles.featureText}>Firebase Google OAuth 2.0</Text>
               </View>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>
-                <Text style={styles.featureText}>Responsive Desktop Sidebar & Mobile Menu</Text>
+                <Text style={styles.featureText}>Strict @hbplus.fit Domain Validation</Text>
               </View>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>
-                <Text style={styles.featureText}>User Profile Card & Account Details</Text>
+                <Text style={styles.featureText}>Protected Routes & Auto Sign-Out</Text>
               </View>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>
-                <Text style={styles.featureText}>Cross-Platform UI (Web, Android, iOS)</Text>
+                <Text style={styles.featureText}>Platform-Specific Auth Persistence</Text>
               </View>
             </View>
           </Card>
 
           {/* Actions */}
           <View style={styles.actionsContainer}>
+            {isAuthenticated ? (
+              <Button
+                title={`Continue as ${user?.displayName || 'User'} →`}
+                onPress={() => router.push('/dashboard')}
+                variant="primary"
+              />
+            ) : (
+              <Button
+                title="Sign In with Google →"
+                onPress={() => router.push('/login')}
+                variant="primary"
+              />
+            )}
             <Button
-              title="Proceed to Login Screen →"
-              onPress={() => router.push('/login')}
-              variant="primary"
-            />
-            <Button
-              title="Preview Dashboard UI"
+              title={isAuthenticated ? 'Sign In as Another Account' : 'Test Protected Dashboard'}
               onPress={() => router.push('/dashboard')}
               variant="outline"
               style={styles.secondaryButton}
@@ -92,7 +102,7 @@ export default function LandingScreen() {
 
           {/* Notice footer */}
           <Text style={styles.footerNote}>
-            HBPLUS Secure Identity Platform • Phase 2 Frontend Preview
+            HBPLUS Secure Identity Platform • Firebase Auth Enabled
           </Text>
         </ResponsiveContainer>
       </ScrollView>

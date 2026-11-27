@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,7 @@ import {
   ScrollView,
   useWindowDimensions,
   Modal,
-  Platform,
+  ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,15 +22,21 @@ import { NavigationItem } from '../src/config/mockData';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, signOut, isAuthenticated, isLoading } = useAuth();
   const { width } = useWindowDimensions();
 
   const isDesktop = width >= 1024;
   const [activeItem, setActiveItem] = useState('dashboard');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Defense-in-depth: redirect unauthenticated users away from dashboard
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.replace('/login');
+    }
+  }, [isLoading, isAuthenticated]);
+
   const handleLogout = async () => {
-    // Temporary UI Demonstration: logs out and navigates back to Login
     await signOut();
     router.replace('/login');
   };
@@ -38,6 +44,14 @@ export default function DashboardScreen() {
   const handleSelectNavItem = (item: NavigationItem) => {
     setActiveItem(item.id);
   };
+
+  if (isLoading || !isAuthenticated || !user) {
+    return (
+      <SafeAreaView style={styles.loadingSafeArea}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
@@ -92,7 +106,7 @@ export default function DashboardScreen() {
             <View style={styles.welcomeBanner}>
               <View style={styles.welcomeTextGroup}>
                 <Text style={styles.greetingHeading}>
-                  Welcome back, {user?.displayName || 'Alex Morgan'}
+                  Welcome back, {user?.displayName || 'HBPLUS Team Member'}
                 </Text>
                 <Text style={styles.greetingSubtext}>
                   You are authenticated via corporate Google Workspace single sign-on.
@@ -115,6 +129,12 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
+  loadingSafeArea: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: '#F8FAFC',
