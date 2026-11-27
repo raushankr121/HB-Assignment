@@ -12,6 +12,7 @@ import * as AuthSession from 'expo-auth-session';
 import {
   auth,
   googleAuthProvider,
+  browserPopupRedirectResolver,
   GOOGLE_OAUTH_CONFIG,
 } from '../config/firebase';
 import { isAuthorizedEmail, UNAUTHORIZED_DOMAIN_ERROR } from '../utils/validation';
@@ -94,8 +95,12 @@ export const AuthService = {
   signInWithGoogle: async (): Promise<User> => {
     try {
       if (Platform.OS === 'web') {
-        // Web: Use Firebase signInWithPopup
-        const userCredential = await signInWithPopup(auth, googleAuthProvider);
+        // Web: Use Firebase signInWithPopup explicitly passing the popup resolver
+        const userCredential = await signInWithPopup(
+          auth,
+          googleAuthProvider,
+          browserPopupRedirectResolver
+        );
         return await validateAndEnforceUser(userCredential.user);
       } else {
         // Native (Android / iOS): Use Expo AuthSession with Google OAuth 2.0
@@ -163,6 +168,11 @@ export const AuthService = {
         if (error.message.includes('auth/popup-blocked')) {
           throw new Error(
             'Google Sign-In popup was blocked by your browser. Please allow popups for this site.'
+          );
+        }
+        if (error.message.includes('auth/unauthorized-domain')) {
+          throw new Error(
+            'This domain (or localhost) is not authorized in Firebase Console. Add it in Firebase Console > Authentication > Settings > Authorized domains.'
           );
         }
         if (error.message.includes('auth/network-request-failed')) {

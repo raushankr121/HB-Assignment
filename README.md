@@ -81,18 +81,18 @@ Copy `.env.example` to `.env` and provide your credentials:
 
 ```bash
 # Firebase Web Client Configuration (from Firebase Console > Project Settings)
-EXPO_PUBLIC_FIREBASE_API_KEY=AIzaSyCG5ptoEzxTq4bkV6DlMcihMnicsgT1m-g
-EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=hb-plus-auth-b8fad.firebaseapp.com
-EXPO_PUBLIC_FIREBASE_PROJECT_ID=hb-plus-auth-b8fad
-EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=hb-plus-auth-b8fad.firebasestorage.app
-EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=921445174550
-EXPO_PUBLIC_FIREBASE_APP_ID=1:921445174550:web:23b10a624c52ba39b69437
-EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=G-RSCT6D5R8F
+EXPO_PUBLIC_FIREBASE_API_KEY=your_api_key_here
+EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+EXPO_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+EXPO_PUBLIC_FIREBASE_APP_ID=your_app_id
+EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
 
 # Google OAuth 2.0 Client IDs (from Google Cloud Console > APIs & Services > Credentials)
-EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
-EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=
-EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your_web_client_id.apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your_ios_client_id.apps.googleusercontent.com
+EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=your_android_client_id.apps.googleusercontent.com
 ```
 
 ---
