@@ -2,11 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Verify that the request originates from an authenticated user with a verified @zohomail.in domain email
+    // Verify that the request originates from an authenticated user with a verified @hbplus.fit domain email
     function isAuthorizedStaff() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@zohomail[.]in$');
+        && request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@hbplus[.]fit$');
     }
 
     // Staff profile records
@@ -17,7 +17,7 @@ service cloud.firestore {
       allow write: if isAuthorizedStaff() && request.auth.uid == userId;
     }
 
-    // Default rule: all other backend collections require verified @zohomail.in identity
+    // Default rule: all other backend collections require verified @hbplus.fit identity
     match /{document=**} {
       allow read, write: if isAuthorizedStaff();
     }

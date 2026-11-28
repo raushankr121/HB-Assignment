@@ -98,7 +98,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 {user?.displayName || 'HBPLUS Team Member'}
               </Text>
               <Text style={styles.userEmail} numberOfLines={1}>
-                {user?.email || 'user@zohomail.in'}
+                {user?.email || 'user@hbplus.fit'}
               </Text>
             </View>
             <View style={styles.roleTag}>

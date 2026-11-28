@@ -6,13 +6,13 @@ A modern, cross-platform enterprise authentication application built with **Reac
 
 ## 📌 Project Overview
 
-The **HBPLUS Authentication Application** is an enterprise identity gateway engineered exclusively for authorized **@zohomail.in** corporate accounts. It provides a single codebase targeting **Web**, **Android**, and **iOS** with native performance, responsive UI layouts, and strict domain-level access enforcement.
+The **HBPLUS Authentication Application** is an enterprise identity gateway engineered exclusively for authorized **@hbplus.fit** corporate accounts. It provides a single codebase targeting **Web**, **Android**, and **iOS** with native performance, responsive UI layouts, and strict domain-level access enforcement.
 
 > **Project Phase: Phase 3 — Firebase Google Authentication**  
 > Complete live authentication with Google OAuth 2.0 and Firebase:
 > - **Firebase Integration**: Web popup sign-in (`signInWithPopup`) and Native Google OAuth (`expo-auth-session` + `signInWithCredential`).
-> - **Strict Domain Enforcement**: Validates that only `@zohomail.in` verified accounts can access the application. Non-company domains (e.g. `@gmail.com`, `@yahoo.com`) are immediately terminated with:  
->   `"Access restricted. Please login using your official @zohomail.in account."`
+> - **Strict Domain Enforcement**: Validates that only `@hbplus.fit` verified accounts can access the application. Non-company domains (e.g. `@gmail.com`, `@yahoo.com`) are immediately terminated with:  
+>   `"Access restricted. Please login using your official @hbplus.fit account."`
 > - **Route Protection**: Expo Router `NavigationGuard` and screen-level route checks ensure unauthenticated users cannot access `/dashboard`.
 > - **Platform Persistence**: Persistent authentication state via `browserLocalPersistence` (Web) and `AsyncStorage` (iOS & Android).
 
@@ -60,11 +60,11 @@ HBPLUS/
 │   ├── services/               # API and service layer (authService.ts)
 │   ├── types/                  # Shared TypeScript models and interfaces
 │   └── utils/                  # Utility helpers and domain validation logic
-│       ├── validation.ts       # isAuthorizedEmail() exact @zohomail.in validator
+│       ├── validation.ts       # isAuthorizedEmail() exact @hbplus.fit validator
 │       ├── platform.ts         # Platform detection utilities
 │       └── index.ts            # Central utils export
 ├── assets/                     # Icons, favicons, splash screens, google-icon.png
-├── firestore.rules             # Backend Firestore security rules enforcing @zohomail.in
+├── firestore.rules             # Backend Firestore security rules enforcing @hbplus.fit
 ├── .env                        # Active environment variables
 ├── .env.example                # Template for environment configuration
 ├── app.json                    # Expo project configuration
@@ -127,18 +127,18 @@ npx expo start --ios
 1. Open your browser directly to `http://localhost:8081/dashboard`.
 2. Notice that the `NavigationGuard` instantly redirects unauthenticated traffic to `/login`.
 
-### Scenario 2: Authorized Account (`*@zohomail.in`)
+### Scenario 2: Authorized Account (`*@hbplus.fit`)
 1. Navigate to `/login` and click **"Sign in with Google"**.
-2. Complete Google authentication with an authorized account (e.g., `employee@zohomail.in`).
+2. Complete Google authentication with an authorized account (e.g., `employee@hbplus.fit`).
 3. Google signs in, verifies domain, and forwards to `/dashboard`.
 4. The dashboard displays the user's live Google profile photo, display name, and email address.
 
 ### Scenario 3: Unauthorized Domain Rejection (`@gmail.com`, `@yahoo.com`)
 1. Click **"Sign in with Google"** and choose a personal Google account (e.g., `user@gmail.com`).
-2. `AuthService` detects that the domain does not strictly match `@zohomail.in`.
+2. `AuthService` detects that the domain does not strictly match `@hbplus.fit`.
 3. Firebase session is **immediately terminated** via `signOut()`.
 4. The user remains on `/login` and sees the error banner:  
-   **"Access restricted. Please login using your official @zohomail.in account."**
+   **"Access restricted. Please login using your official @hbplus.fit account."**
 
 ### Scenario 4: User Cancels Google Popup
 1. Click **"Sign in with Google"** and close the popup window before finishing.
@@ -158,7 +158,7 @@ npx expo start --ios
 
 ## 🧪 Local Development with Firebase Auth Emulator
 
-If you do not own an `@zohomail.in` Google Workspace account, you can test both authorized and unauthorized flows locally using the **Firebase Authentication Emulator**:
+If you do not own an `@hbplus.fit` Google Workspace account, you can test both authorized and unauthorized flows locally using the **Firebase Authentication Emulator**:
 
 1. **Install Firebase CLI** (if not already installed):
    ```bash
@@ -175,15 +175,15 @@ If you do not own an `@zohomail.in` Google Workspace account, you can test both 
    ```
 4. **Restart Expo** (`npm run web`) and open `/login`.
    A **DEVELOPMENT TESTING** panel will appear (only in `__DEV__` mode when `EXPO_PUBLIC_USE_AUTH_EMULATOR=true`) with two buttons:
-   - **Test Authorized: `employee@zohomail.in`** — creates a genuine Firebase Emulator session, passes `isAuthorizedEmail()`, and navigates to `/dashboard`.
-   - **Test Unauthorized: `employee@gmail.com`** — creates a genuine Firebase Emulator session, fails `isAuthorizedEmail()`, immediately signs out, and displays `"Access restricted. Please login using your official @zohomail.in account."`.
+   - **Test Authorized: `employee@hbplus.fit`** — creates a genuine Firebase Emulator session, passes `isAuthorizedEmail()`, and navigates to `/dashboard`.
+   - **Test Unauthorized: `employee@gmail.com`** — creates a genuine Firebase Emulator session, fails `isAuthorizedEmail()`, immediately signs out, and displays `"Access restricted. Please login using your official @hbplus.fit account."`.
 
 ---
 
 ## 🛡️ Security Model & Backend Rules
 
-- **Client-Side Authorization**: Validates email format, domain `@zohomail.in`, and Google verification status (`emailVerified: true`).
-- **Backend Firestore Enforcement**: Client-side route protection alone does not secure data. In [firestore.rules](file:///e:/HB+/firestore.rules), all read and write requests require a verified token ending in `@zohomail.in`:
+- **Client-Side Authorization**: Validates email format, domain `@hbplus.fit`, and Google verification status (`emailVerified: true`).
+- **Backend Firestore Enforcement**: Client-side route protection alone does not secure data. In [firestore.rules](file:///e:/HB+/firestore.rules), all read and write requests require a verified token ending in `@hbplus.fit`:
   ```javascript
   function isAuthorizedStaff() {
     return request.auth != null

@@ -9,6 +9,7 @@ import {
 import { Platform } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import * as AuthSession from 'expo-auth-session';
+import * as Crypto from 'expo-crypto';
 import {
   auth,
   googleAuthProvider,
@@ -134,17 +135,24 @@ export const AuthService = {
           );
         }
 
-        const redirectUri = AuthSession.makeRedirectUri({
-          scheme: 'hbplus',
-        });
+        const redirectUri =
+          process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI ||
+          AuthSession.makeRedirectUri({
+            scheme: 'hbplus',
+          });
+
+        // OpenID Connect Implicit Flow (ResponseType.IdToken) mandates nonce and prohibits PKCE parameters
+        const nonce = Crypto.randomUUID();
 
         const request = new AuthSession.AuthRequest({
           clientId,
           scopes: ['openid', 'profile', 'email'],
           responseType: AuthSession.ResponseType.IdToken,
           redirectUri,
+          usePKCE: false,
           extraParams: {
             prompt: 'select_account',
+            nonce,
           },
         });
 

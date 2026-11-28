@@ -117,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <Text style={styles.sectionHeading}>ORGANIZATION</Text>
         <View style={styles.orgInfoBox}>
           <Text style={styles.orgName}>{user?.organization || 'HBPLUS Fitness & Health'}</Text>
-          <Text style={styles.orgDomain}>Domain: {user?.domain || 'zohomail.in'}</Text>
+          <Text style={styles.orgDomain}>Domain: {user?.domain || 'hbplus.fit'}</Text>
         </View>
       </ScrollView>
 
@@ -136,7 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {user?.displayName || 'HBPLUS Staff'}
             </Text>
             <Text style={styles.userEmail} numberOfLines={1}>
-              {user?.email || 'user@zohomail.in'}
+              {user?.email || 'user@hbplus.fit'}
             </Text>
             <View style={styles.roleContainer}>
               <View style={styles.roleDot} />

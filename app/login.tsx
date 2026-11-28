@@ -124,7 +124,7 @@ export default function LoginScreen() {
               </View>
               <Text style={styles.supportingText}>
                 Only authorized{' '}
-                <Text style={styles.highlightDomain}>@zohomail.in</Text> accounts can access this application.
+                <Text style={styles.highlightDomain}>@hbplus.fit</Text> accounts can access this application.
               </Text>
             </View>
 
@@ -148,11 +148,11 @@ export default function LoginScreen() {
 
                 <TouchableOpacity
                   onPress={() =>
-                    handleEmulatorSignIn('employee@zohomail.in', 'HBPLUS Employee')
+                    handleEmulatorSignIn('employee@hbplus.fit', 'HBPLUS Employee')
                   }
                   disabled={isLoading}
                   accessibilityRole="button"
-                  accessibilityLabel="Test authorized employee@zohomail.in account"
+                  accessibilityLabel="Test authorized employee@hbplus.fit account"
                   style={[
                     styles.emulatorButton,
                     styles.emulatorButtonSuccess,
@@ -161,7 +161,7 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                 >
                   <Text style={styles.emulatorButtonSuccessText}>
-                    ✓ Test Authorized: employee@zohomail.in
+                    ✓ Test Authorized: employee@hbplus.fit
                   </Text>
                 </TouchableOpacity>
 

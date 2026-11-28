@@ -1,11 +1,11 @@
-export const AUTHORIZED_DOMAIN = 'zohomail.in';
+export const AUTHORIZED_DOMAIN = 'hbplus.fit';
 
 /**
- * Validates whether an email belongs strictly to the authorized @zohomail.in corporate domain.
+ * Validates whether an email belongs strictly to the authorized @hbplus.fit corporate domain.
  *
  * Requirements:
  * - Normalizes email to lowercase and trims whitespace.
- * - Enforces exact '@zohomail.in' domain match (case-insensitive).
+ * - Enforces exact '@hbplus.fit' domain match (case-insensitive).
  * - Rejects any other domains (gmail.com, yahoo.com, attacker subdomains).
  * - Avoids simple substring matching to prevent domain spoofing.
  */
@@ -34,4 +34,4 @@ export const isAuthorizedEmail = (email?: string | null): boolean => {
 };
 
 export const UNAUTHORIZED_DOMAIN_ERROR =
-  'Access restricted. Please login using your official @zohomail.in account.';
+  'Access restricted. Please login using your official @hbplus.fit account.';

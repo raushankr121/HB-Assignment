@@ -29,7 +29,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
     : 'HB';
 
   const accountDetails = [
-    { label: 'Authorized Corporate Domain', value: '@zohomail.in', highlight: true },
+    { label: 'Authorized Corporate Domain', value: '@hbplus.fit', highlight: true },
     { label: 'Identity Provider', value: 'Firebase Google OAuth 2.0' },
     { label: 'Email Verification', value: 'Verified by Google' },
     { label: 'Account Identifier (UID)', value: user?.id || '—' },

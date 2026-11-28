@@ -2,11 +2,11 @@ import { User } from '../types';
 
 export const MOCK_USER: User = {
   id: 'usr_hbplus_0918',
-  email: 'alex.morgan@zohomail.in',
+  email: 'alex.morgan@hbplus.fit',
   displayName: 'Alex Morgan',
   role: 'Admin',
   organization: 'HBPLUS Fitness & Health Corp.',
-  domain: 'zohomail.in',
+  domain: 'hbplus.fit',
   department: 'Identity & Access Management',
   lastLogin: 'Today at 09:42 AM',
   accountCreated: 'January 15, 2024',
@@ -29,7 +29,7 @@ export const MOCK_SIDEBAR_ITEMS: NavigationItem[] = [
 ];
 
 export const MOCK_ACCOUNT_DETAILS = [
-  { label: 'Authorized Domain', value: '@zohomail.in', highlight: true },
+  { label: 'Authorized Domain', value: '@hbplus.fit', highlight: true },
   { label: 'Authentication Mode', value: 'Google Workspace (Phase 2 Preview)' },
   { label: 'Organization Tier', value: 'Enterprise SaaS' },
   { label: 'Multi-Factor Auth', value: 'Enforced via Google Identity' },

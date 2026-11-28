@@ -38,6 +38,7 @@ firebase-debug.log*
 
 # typescript
 *.tsbuildinfo
+google-services.json
 
 # generated native folders
 /ios
