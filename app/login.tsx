@@ -25,6 +25,7 @@ export default function LoginScreen() {
     signInWithGoogle,
     signInWithEmulatorAccount,
     isLoading,
+    isInitialLoading,
     error,
     isAuthenticated,
     clearError,
@@ -32,10 +33,10 @@ export default function LoginScreen() {
 
   // If already authenticated and verified, redirect to dashboard
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (!isInitialLoading && isAuthenticated) {
       router.replace('/dashboard');
     }
-  }, [isAuthenticated, isLoading]);
+  }, [isAuthenticated, isInitialLoading]);
 
   const handleGoogleSignIn = async () => {
     clearError();
@@ -123,7 +124,7 @@ export default function LoginScreen() {
               </View>
               <Text style={styles.supportingText}>
                 Only authorized{' '}
-                <Text style={styles.highlightDomain}>@hbplus.fit</Text> accounts can access this application.
+                <Text style={styles.highlightDomain}>@zohomail.in</Text> accounts can access this application.
               </Text>
             </View>
 
@@ -147,11 +148,11 @@ export default function LoginScreen() {
 
                 <TouchableOpacity
                   onPress={() =>
-                    handleEmulatorSignIn('employee@hbplus.fit', 'HBPLUS Employee')
+                    handleEmulatorSignIn('employee@zohomail.in', 'HBPLUS Employee')
                   }
                   disabled={isLoading}
                   accessibilityRole="button"
-                  accessibilityLabel="Test authorized employee@hbplus.fit account"
+                  accessibilityLabel="Test authorized employee@zohomail.in account"
                   style={[
                     styles.emulatorButton,
                     styles.emulatorButtonSuccess,
@@ -160,7 +161,7 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                 >
                   <Text style={styles.emulatorButtonSuccessText}>
-                    ✓ Test Authorized: employee@hbplus.fit
+                    ✓ Test Authorized: employee@zohomail.in
                   </Text>
                 </TouchableOpacity>
 

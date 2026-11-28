@@ -12,14 +12,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isInitialLoading, setIsInitialLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     // Listen to real-time Firebase authentication state changes
     const unsubscribe = AuthService.onAuthStateChanged((appUser) => {
       setUser(appUser);
-      setIsLoading(false);
+      setIsInitialLoading(false);
     });
 
     return () => unsubscribe();
@@ -94,6 +95,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         user,
         isAuthenticated: !!user,
         isLoading,
+        isInitialLoading,
         error,
         signInWithGoogle,
         signInWithEmulatorAccount,

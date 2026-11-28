@@ -16,7 +16,7 @@ import {
   GOOGLE_OAUTH_CONFIG,
   IS_AUTH_EMULATOR_ENABLED,
 } from '../config/firebase';
-import { isAuthorizedEmail, UNAUTHORIZED_DOMAIN_ERROR } from '../utils/validation';
+import { isAuthorizedEmail, UNAUTHORIZED_DOMAIN_ERROR, AUTHORIZED_DOMAIN } from '../utils/validation';
 import { User } from '../types';
 
 // Ensure WebBrowser finishes redirect on web/native
@@ -43,7 +43,7 @@ export const mapFirebaseUser = (firebaseUser: FirebaseUser): User => {
     photoURL: firebaseUser.photoURL || undefined,
     role: 'User', // Client-side role defaults to standard User; never trusts client escalation
     organization: 'HBPLUS Fitness & Health Corp.',
-    domain: 'hbplus.fit',
+    domain: AUTHORIZED_DOMAIN,
     department: 'Authorized Staff',
     lastLogin: new Date().toLocaleTimeString([], {
       hour: '2-digit',
@@ -59,20 +59,32 @@ export const mapFirebaseUser = (firebaseUser: FirebaseUser): User => {
  * Validates post-authentication user requirements:
  * 1. Email must exist.
  * 2. Email must be verified by Google.
- * 3. Email domain must strictly match @hbplus.fit.
+ * 3. Email domain must strictly match the authorized domain.
  *
  * If any check fails, immediately signs out of Firebase and throws an appropriate error.
  */
 const validateAndEnforceUser = async (
   firebaseUser: FirebaseUser
 ): Promise<User> => {
+  if (typeof __DEV__ !== 'undefined' && __DEV__) {
+    console.log('[Auth Debug] Authenticated Firebase User Email:', firebaseUser.email);
+    console.log('[Auth Debug] Firebase emailVerified:', firebaseUser.emailVerified);
+    console.log('[Auth Debug] Domain Validation Result:', isAuthorizedEmail(firebaseUser.email));
+  }
+
   if (!firebaseUser.email) {
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.warn('[Auth Debug] Rejection reason: Missing email in Firebase user');
+    }
     await firebaseSignOut(auth);
     throw new Error('No email found in Google account credentials.');
   }
 
   // Verify email is verified by Google Identity
   if (!firebaseUser.emailVerified) {
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.warn('[Auth Debug] Rejection reason: Email is not verified by Google. emailVerified:', firebaseUser.emailVerified);
+    }
     await firebaseSignOut(auth);
     throw new Error(
       'Your Google account email is not verified. Please verify your email with Google.'
@@ -81,6 +93,11 @@ const validateAndEnforceUser = async (
 
   // Strict domain validation
   if (!isAuthorizedEmail(firebaseUser.email)) {
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.warn(
+        `[Auth Debug] Rejection reason: Domain mismatch. Expected domain: @${AUTHORIZED_DOMAIN}. Got: ${firebaseUser.email}`
+      );
+    }
     // Immediately terminate unauthorized session
     await firebaseSignOut(auth);
     throw new Error(UNAUTHORIZED_DOMAIN_ERROR);
@@ -183,6 +200,11 @@ export const AuthService = {
         if (error.message.includes('auth/invalid-api-key')) {
           throw new Error(
             'Invalid Firebase configuration. Please verify your environment variables.'
+          );
+        }
+        if (error.message.includes('auth/argument-error')) {
+          throw new Error(
+            'Firebase authentication configuration error (auth/argument-error). Please ensure browser popup resolver is initialized.'
           );
         }
         throw error;

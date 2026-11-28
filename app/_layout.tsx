@@ -11,14 +11,14 @@ import { BrandLogo } from '../src/components';
  * Route protection guard for Expo Router.
  * Handles initial auth loading state and enforces access controls across all routes.
  */
-function NavigationGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+function NavigationGuard() {
+  const { isAuthenticated, isInitialLoading } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
   useEffect(() => {
-    if (isLoading) {
-      return; // Wait until Firebase restores auth state
+    if (isInitialLoading) {
+      return; // Wait until initial session resolution finishes
     }
 
     const currentRoute = segments[0] || '';
@@ -27,11 +27,11 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
     if (!isAuthenticated && currentRoute === 'dashboard') {
       router.replace('/login');
     }
-  }, [isAuthenticated, isLoading, segments]);
+  }, [isAuthenticated, isInitialLoading, segments]);
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
-      <View style={styles.loadingContainer}>
+      <View style={[StyleSheet.absoluteFill, styles.loadingContainer]}>
         <BrandLogo size="md" showSubtitle={false} />
         <ActivityIndicator
           size="large"
@@ -43,7 +43,7 @@ function NavigationGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return null;
 }
 
 export default function RootLayout() {
@@ -51,35 +51,34 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="dark" />
-        <NavigationGuard>
-          <Stack
-            screenOptions={{
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: {
+              backgroundColor: colors.background,
+            },
+          }}
+        >
+          <Stack.Screen
+            name="index"
+            options={{
               headerShown: false,
-              contentStyle: {
-                backgroundColor: colors.background,
-              },
             }}
-          >
-            <Stack.Screen
-              name="index"
-              options={{
-                headerShown: false,
-              }}
-            />
-            <Stack.Screen
-              name="login"
-              options={{
-                headerShown: false,
-              }}
-            />
-            <Stack.Screen
-              name="dashboard"
-              options={{
-                headerShown: false,
-              }}
-            />
-          </Stack>
-        </NavigationGuard>
+          />
+          <Stack.Screen
+            name="login"
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="dashboard"
+            options={{
+              headerShown: false,
+            }}
+          />
+        </Stack>
+        <NavigationGuard />
       </AuthProvider>
     </SafeAreaProvider>
   );
@@ -87,10 +86,10 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   loadingContainer: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: colors.background,
+    zIndex: 9999,
   },
   spinner: {
     marginTop: 24,

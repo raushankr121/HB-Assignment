@@ -22,7 +22,7 @@ import { NavigationItem } from '../src/config/mockData';
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { user, signOut, isAuthenticated, isLoading } = useAuth();
+  const { user, signOut, isAuthenticated, isInitialLoading } = useAuth();
   const { width } = useWindowDimensions();
 
   const isDesktop = width >= 1024;
@@ -31,10 +31,10 @@ export default function DashboardScreen() {
 
   // Defense-in-depth: redirect unauthenticated users away from dashboard
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isInitialLoading && !isAuthenticated) {
       router.replace('/login');
     }
-  }, [isLoading, isAuthenticated]);
+  }, [isInitialLoading, isAuthenticated]);
 
   const handleLogout = async () => {
     await signOut();
@@ -45,7 +45,7 @@ export default function DashboardScreen() {
     setActiveItem(item.id);
   };
 
-  if (isLoading || !isAuthenticated || !user) {
+  if (isInitialLoading || !isAuthenticated || !user) {
     return (
       <SafeAreaView style={styles.loadingSafeArea}>
         <ActivityIndicator size="large" color={colors.primary} />

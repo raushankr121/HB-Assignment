@@ -4,6 +4,8 @@ import {
   initializeAuth,
   getReactNativePersistence,
   browserPopupRedirectResolver,
+  browserLocalPersistence,
+  indexedDBLocalPersistence,
   connectAuthEmulator,
   GoogleAuthProvider,
   Auth,
@@ -38,9 +40,15 @@ export const app: FirebaseApp =
 let firebaseAuth: Auth;
 
 if (Platform.OS === 'web') {
-  // On Web, getAuth automatically initializes IndexedDB + LocalStorage persistence
-  // and binds browserPopupRedirectResolver required for signInWithPopup.
-  firebaseAuth = getAuth(app);
+  // On Web, initialize with browser persistence and popup resolver
+  try {
+    firebaseAuth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      popupRedirectResolver: browserPopupRedirectResolver,
+    });
+  } catch {
+    firebaseAuth = getAuth(app);
+  }
 } else {
   // On React Native (iOS / Android), initialize with AsyncStorage persistence.
   try {

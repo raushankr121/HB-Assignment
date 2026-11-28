@@ -29,7 +29,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
     : 'HB';
 
   const accountDetails = [
-    { label: 'Authorized Corporate Domain', value: '@hbplus.fit', highlight: true },
+    { label: 'Authorized Corporate Domain', value: '@zohomail.in', highlight: true },
     { label: 'Identity Provider', value: 'Firebase Google OAuth 2.0' },
     { label: 'Email Verification', value: 'Verified by Google' },
     { label: 'Account Identifier (UID)', value: user?.id || '—' },
@@ -76,7 +76,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
             </View>
 
             <Text style={styles.emailText}>
-              {user?.email || 'user@hbplus.fit'}
+              {user?.email || 'user@zohomail.in'}
             </Text>
 
             <Text style={styles.deptText}>
@@ -94,7 +94,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
           <View style={styles.statBox}>
             <Text style={styles.statLabel}>Domain Access</Text>
             <Text style={[styles.statValue, { color: colors.success }]}>
-              @hbplus.fit
+              @zohomail.in
             </Text>
           </View>
           <View style={styles.statDivider} />
@@ -146,7 +146,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
         <View style={styles.securityContent}>
           <Text style={styles.securityTitle}>Domain Restricted Session</Text>
           <Text style={styles.securityDescription}>
-            Your active session is protected by strict domain validation. Any non-@hbplus.fit account attempting to access this system is automatically terminated.
+            Your active session is protected by strict domain validation. Any non-@zohomail.in account attempting to access this system is automatically terminated.
           </Text>
         </View>
       </View>
