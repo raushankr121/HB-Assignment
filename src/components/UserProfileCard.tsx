@@ -10,6 +10,7 @@ import {
 import { Card } from './Card';
 import { colors, spacing, borderRadius } from '../config/theme';
 import { User } from '../types';
+import { AUTHORIZED_DOMAIN } from '../utils/validation';
 
 interface UserProfileCardProps {
   user: User | null;
@@ -29,7 +30,7 @@ export const UserProfileCard: React.FC<UserProfileCardProps> = ({ user, onLogout
     : 'HB';
 
   const accountDetails = [
-    { label: 'Authorized Corporate Domain', value: '@hbplus.fit', highlight: true },
+    { label: 'Authorized Corporate Domain', value: `@${AUTHORIZED_DOMAIN}`, highlight: true },
     { label: 'Identity Provider', value: 'Firebase Google OAuth 2.0' },
     { label: 'Email Verification', value: 'Verified by Google' },
     { label: 'Account Identifier (UID)', value: user?.id || '—' },

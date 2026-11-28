@@ -18,6 +18,7 @@ import {
 import { colors, spacing, borderRadius } from '../src/config/theme';
 import { IS_AUTH_EMULATOR_ENABLED } from '../src/config/firebase';
 import { useAuth } from '../src/context';
+import { AUTHORIZED_DOMAIN } from '../src/utils/validation';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -124,7 +125,7 @@ export default function LoginScreen() {
               </View>
               <Text style={styles.supportingText}>
                 Only authorized{' '}
-                <Text style={styles.highlightDomain}>@hbplus.fit</Text> accounts can access this application.
+                <Text style={styles.highlightDomain}>@{AUTHORIZED_DOMAIN}</Text> accounts can access this application.
               </Text>
             </View>
 
@@ -148,11 +149,11 @@ export default function LoginScreen() {
 
                 <TouchableOpacity
                   onPress={() =>
-                    handleEmulatorSignIn('employee@hbplus.fit', 'HBPLUS Employee')
+                    handleEmulatorSignIn(`employee@${AUTHORIZED_DOMAIN}`, 'Authorized Employee')
                   }
                   disabled={isLoading}
                   accessibilityRole="button"
-                  accessibilityLabel="Test authorized employee@hbplus.fit account"
+                  accessibilityLabel={`Test authorized employee@${AUTHORIZED_DOMAIN} account`}
                   style={[
                     styles.emulatorButton,
                     styles.emulatorButtonSuccess,
@@ -161,7 +162,7 @@ export default function LoginScreen() {
                   activeOpacity={0.8}
                 >
                   <Text style={styles.emulatorButtonSuccessText}>
-                    ✓ Test Authorized: employee@hbplus.fit
+                    ✓ Test Authorized: employee@{AUTHORIZED_DOMAIN}
                   </Text>
                 </TouchableOpacity>
 

@@ -11,6 +11,7 @@ import {
 import { colors, spacing, borderRadius } from '../config/theme';
 import { MOCK_SIDEBAR_ITEMS, NavigationItem } from '../config/mockData';
 import { User } from '../types';
+import { AUTHORIZED_DOMAIN } from '../utils/validation';
 
 interface SidebarProps {
   user: User | null;
@@ -117,7 +118,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <Text style={styles.sectionHeading}>ORGANIZATION</Text>
         <View style={styles.orgInfoBox}>
           <Text style={styles.orgName}>{user?.organization || 'HBPLUS Fitness & Health'}</Text>
-          <Text style={styles.orgDomain}>Domain: {user?.domain || 'hbplus.fit'}</Text>
+          <Text style={styles.orgDomain}>Domain: {user?.domain || AUTHORIZED_DOMAIN}</Text>
         </View>
       </ScrollView>
 
@@ -136,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               {user?.displayName || 'HBPLUS Staff'}
             </Text>
             <Text style={styles.userEmail} numberOfLines={1}>
-              {user?.email || 'user@hbplus.fit'}
+              {user?.email || `user@${AUTHORIZED_DOMAIN}`}
             </Text>
             <View style={styles.roleContainer}>
               <View style={styles.roleDot} />

@@ -1,11 +1,17 @@
-export const AUTHORIZED_DOMAIN = 'hbplus.fit';
+/**
+ * Corporate Domain Configuration
+ * Currently set to 'zohomail.in' for verification per user requirement.
+ * Set EXPO_PUBLIC_AUTHORIZED_DOMAIN in .env or update this constant to 'hbplus.fit' when ready.
+ */
+export const AUTHORIZED_DOMAIN =
+  process.env.EXPO_PUBLIC_AUTHORIZED_DOMAIN || 'zohomail.in';
 
 /**
- * Validates whether an email belongs strictly to the authorized @hbplus.fit corporate domain.
+ * Validates whether an email belongs strictly to the authorized corporate domain.
  *
  * Requirements:
  * - Normalizes email to lowercase and trims whitespace.
- * - Enforces exact '@hbplus.fit' domain match (case-insensitive).
+ * - Enforces exact domain match (case-insensitive).
  * - Rejects any other domains (gmail.com, yahoo.com, attacker subdomains).
  * - Avoids simple substring matching to prevent domain spoofing.
  */
@@ -34,4 +40,4 @@ export const isAuthorizedEmail = (email?: string | null): boolean => {
 };
 
 export const UNAUTHORIZED_DOMAIN_ERROR =
-  'Access restricted. Please login using your official @hbplus.fit account.';
+  `Access restricted. Please login using your official @${AUTHORIZED_DOMAIN} account.`;

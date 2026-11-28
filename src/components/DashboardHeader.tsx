@@ -11,6 +11,7 @@ import {
 import { BrandLogo } from './BrandLogo';
 import { colors, spacing, borderRadius } from '../config/theme';
 import { User } from '../types';
+import { AUTHORIZED_DOMAIN } from '../utils/validation';
 
 interface DashboardHeaderProps {
   user: User | null;
@@ -98,7 +99,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 {user?.displayName || 'HBPLUS Team Member'}
               </Text>
               <Text style={styles.userEmail} numberOfLines={1}>
-                {user?.email || 'user@hbplus.fit'}
+                {user?.email || `user@${AUTHORIZED_DOMAIN}`}
               </Text>
             </View>
             <View style={styles.roleTag}>

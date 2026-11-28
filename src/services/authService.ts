@@ -138,21 +138,21 @@ export const AuthService = {
         const redirectUri =
           process.env.EXPO_PUBLIC_GOOGLE_REDIRECT_URI ||
           AuthSession.makeRedirectUri({
+            native: 'com.hbplus.app:/oauthredirect',
             scheme: 'hbplus',
+            path: 'oauthredirect',
           });
 
-        // OpenID Connect Implicit Flow (ResponseType.IdToken) mandates nonce and prohibits PKCE parameters
-        const nonce = Crypto.randomUUID();
-
+        // Google OAuth 2.0 on native mobile (RFC 8252) strictly mandates Authorization Code Flow with PKCE.
+        // Implicit Flow (ResponseType.IdToken) is rejected by Google's native client endpoints with Error 400: unsupported_response_type.
         const request = new AuthSession.AuthRequest({
           clientId,
           scopes: ['openid', 'profile', 'email'],
-          responseType: AuthSession.ResponseType.IdToken,
+          responseType: AuthSession.ResponseType.Code,
           redirectUri,
-          usePKCE: false,
+          usePKCE: true,
           extraParams: {
             prompt: 'select_account',
-            nonce,
           },
         });
 
@@ -168,15 +168,33 @@ export const AuthService = {
           );
         }
 
-        if (result.type !== 'success' || !result.params?.id_token) {
+        if (result.type !== 'success' || !result.params?.code) {
           throw new Error(
-            'Failed to retrieve Google authentication token.'
+            'Failed to retrieve authorization code from Google.'
           );
+        }
+
+        // Exchange Authorization Code for Tokens (including ID Token) via PKCE token exchange
+        const tokenResponse = await AuthSession.exchangeCodeAsync(
+          {
+            clientId,
+            code: result.params.code,
+            redirectUri,
+            extraParams: {
+              code_verifier: request.codeVerifier || '',
+            },
+          },
+          googleDiscovery
+        );
+
+        if (!tokenResponse.idToken) {
+          throw new Error('Failed to retrieve ID token from Google token exchange.');
         }
 
         // Exchange Google ID Token for Firebase Credential
         const credential = GoogleAuthProvider.credential(
-          result.params.id_token
+          tokenResponse.idToken,
+          tokenResponse.accessToken
         );
         const userCredential = await signInWithCredential(auth, credential);
         return await validateAndEnforceUser(userCredential.user);

@@ -16,6 +16,7 @@ import {
 import { colors, spacing, borderRadius } from '../src/config/theme';
 import { getPlatformName } from '../src/utils';
 import { useAuth } from '../src/context';
+import { AUTHORIZED_DOMAIN } from '../src/utils/validation';
 
 export default function LandingScreen() {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function LandingScreen() {
             <BrandLogo size="lg" showSubtitle={false} />
             <Text style={styles.mainTitle}>HBPLUS Authentication</Text>
             <Text style={styles.tagline}>
-              Enterprise cross-platform single sign-on authentication portal for authorized @hbplus.fit accounts.
+              Enterprise cross-platform single sign-on authentication portal for authorized @{AUTHORIZED_DOMAIN} accounts.
             </Text>
           </View>
 
@@ -64,7 +65,7 @@ export default function LandingScreen() {
               </View>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>
-                <Text style={styles.featureText}>Strict @hbplus.fit Domain Validation</Text>
+                <Text style={styles.featureText}>Strict @{AUTHORIZED_DOMAIN} Domain Validation</Text>
               </View>
               <View style={styles.featureItem}>
                 <Text style={styles.featureBullet}>✓</Text>

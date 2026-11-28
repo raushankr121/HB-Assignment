@@ -1,12 +1,13 @@
 import { User } from '../types';
+import { AUTHORIZED_DOMAIN } from '../utils/validation';
 
 export const MOCK_USER: User = {
   id: 'usr_hbplus_0918',
-  email: 'alex.morgan@hbplus.fit',
+  email: `alex.morgan@${AUTHORIZED_DOMAIN}`,
   displayName: 'Alex Morgan',
   role: 'Admin',
   organization: 'HBPLUS Fitness & Health Corp.',
-  domain: 'hbplus.fit',
+  domain: AUTHORIZED_DOMAIN,
   department: 'Identity & Access Management',
   lastLogin: 'Today at 09:42 AM',
   accountCreated: 'January 15, 2024',
@@ -29,7 +30,7 @@ export const MOCK_SIDEBAR_ITEMS: NavigationItem[] = [
 ];
 
 export const MOCK_ACCOUNT_DETAILS = [
-  { label: 'Authorized Domain', value: '@hbplus.fit', highlight: true },
+  { label: 'Authorized Domain', value: `@${AUTHORIZED_DOMAIN}`, highlight: true },
   { label: 'Authentication Mode', value: 'Google Workspace (Phase 2 Preview)' },
   { label: 'Organization Tier', value: 'Enterprise SaaS' },
   { label: 'Multi-Factor Auth', value: 'Enforced via Google Identity' },

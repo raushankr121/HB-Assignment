@@ -2,11 +2,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Verify that the request originates from an authenticated user with a verified @hbplus.fit domain email
+    // Verify that the request originates from an authenticated user with a verified corporate domain email (@zohomail.in for verification, or @hbplus.fit)
     function isAuthorizedStaff() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@hbplus[.]fit$');
+        && (request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@zohomail[.]in$')
+            || request.auth.token.email.matches('^[a-zA-Z0-9._%+-]+@hbplus[.]fit$'));
     }
 
     // Staff profile records
