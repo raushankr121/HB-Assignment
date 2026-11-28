@@ -34,4 +34,4 @@ export const isAuthorizedEmail = (email?: string | null): boolean => {
 };
 
 export const UNAUTHORIZED_DOMAIN_ERROR =
-  'Access restricted. Please login using your official domain email.';
+  'Access restricted. Please login using your official @hbplus.fit account.';

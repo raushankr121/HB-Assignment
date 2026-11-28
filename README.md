@@ -12,7 +12,7 @@ The **HBPLUS Authentication Application** is an enterprise identity gateway engi
 > Complete live authentication with Google OAuth 2.0 and Firebase:
 > - **Firebase Integration**: Web popup sign-in (`signInWithPopup`) and Native Google OAuth (`expo-auth-session` + `signInWithCredential`).
 > - **Strict Domain Enforcement**: Validates that only `@hbplus.fit` verified accounts can access the application. Non-company domains (e.g. `@gmail.com`, `@yahoo.com`) are immediately terminated with:  
->   `"Access restricted. Please login using your official domain email."`
+>   `"Access restricted. Please login using your official @hbplus.fit account."`
 > - **Route Protection**: Expo Router `NavigationGuard` and screen-level route checks ensure unauthenticated users cannot access `/dashboard`.
 > - **Platform Persistence**: Persistent authentication state via `browserLocalPersistence` (Web) and `AsyncStorage` (iOS & Android).
 
@@ -93,6 +93,9 @@ EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
 EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=your_web_client_id.apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=your_ios_client_id.apps.googleusercontent.com
 EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=your_android_client_id.apps.googleusercontent.com
+
+# Local Development Only: Firebase Auth Emulator (never enable in production)
+EXPO_PUBLIC_USE_AUTH_EMULATOR=false
 ```
 
 ---
@@ -135,7 +138,7 @@ npx expo start --ios
 2. `AuthService` detects that the domain does not strictly match `@hbplus.fit`.
 3. Firebase session is **immediately terminated** via `signOut()`.
 4. The user remains on `/login` and sees the error banner:  
-   **"Access restricted. Please login using your official domain email."**
+   **"Access restricted. Please login using your official @hbplus.fit account."**
 
 ### Scenario 4: User Cancels Google Popup
 1. Click **"Sign in with Google"** and close the popup window before finishing.
@@ -150,6 +153,30 @@ npx expo start --ios
 1. In `/dashboard`, click **"Sign Out"** (in header, sidebar, or profile card).
 2. Firebase session is cleared and the user is redirected to `/login`.
 3. Attempting to navigate back to `/dashboard` immediately redirects to `/login`.
+
+---
+
+## 🧪 Local Development with Firebase Auth Emulator
+
+If you do not own an `@hbplus.fit` Google Workspace account, you can test both authorized and unauthorized flows locally using the **Firebase Authentication Emulator**:
+
+1. **Install Firebase CLI** (if not already installed):
+   ```bash
+   npm install -g firebase-tools
+   ```
+2. **Start the Auth Emulator** (in a separate terminal):
+   ```bash
+   firebase emulators:start --only auth --project hb-plus-auth-b8fad
+   ```
+   The emulator will start on `localhost:9099`.
+3. **Enable Emulator Mode in `.env`**:
+   ```env
+   EXPO_PUBLIC_USE_AUTH_EMULATOR=true
+   ```
+4. **Restart Expo** (`npm run web`) and open `/login`.
+   A **DEVELOPMENT TESTING** panel will appear (only in `__DEV__` mode when `EXPO_PUBLIC_USE_AUTH_EMULATOR=true`) with two buttons:
+   - **Test Authorized: `employee@hbplus.fit`** — creates a genuine Firebase Emulator session, passes `isAuthorizedEmail()`, and navigates to `/dashboard`.
+   - **Test Unauthorized: `employee@gmail.com`** — creates a genuine Firebase Emulator session, fails `isAuthorizedEmail()`, immediately signs out, and displays `"Access restricted. Please login using your official @hbplus.fit account."`.
 
 ---
 

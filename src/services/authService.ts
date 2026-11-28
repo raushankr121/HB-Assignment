@@ -14,6 +14,7 @@ import {
   googleAuthProvider,
   browserPopupRedirectResolver,
   GOOGLE_OAUTH_CONFIG,
+  IS_AUTH_EMULATOR_ENABLED,
 } from '../config/firebase';
 import { isAuthorizedEmail, UNAUTHORIZED_DOMAIN_ERROR } from '../utils/validation';
 import { User } from '../types';
@@ -126,7 +127,6 @@ export const AuthService = {
           responseType: AuthSession.ResponseType.IdToken,
           redirectUri,
           extraParams: {
-            hd: 'hbplus.fit',
             prompt: 'select_account',
           },
         });
@@ -189,6 +189,44 @@ export const AuthService = {
       }
       throw new Error('An unexpected error occurred during Google Sign-In.');
     }
+  },
+
+  /**
+   * DEVELOPMENT TESTING ONLY:
+   * Simulates a Google identity sign-in against the local Firebase Auth Emulator
+   * using an unsigned JWT ID token accepted by the emulator.
+   * Creates a genuine Firebase Emulator session and enforces the same domain validation.
+   */
+  signInWithEmulatorAccount: async (
+    email: string,
+    displayName = 'HBPLUS Test User'
+  ): Promise<User> => {
+    if (!IS_AUTH_EMULATOR_ENABLED) {
+      throw new Error(
+        'Firebase Auth Emulator testing is disabled in this environment.'
+      );
+    }
+
+    const encodeBase64Url = (obj: Record<string, unknown>): string => {
+      const json = JSON.stringify(obj);
+      const base64 = btoa(unescape(encodeURIComponent(json)));
+      return base64.replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+    };
+
+    const header = encodeBase64Url({ alg: 'none', typ: 'JWT' });
+    const payload = encodeBase64Url({
+      iss: 'https://accounts.google.com',
+      aud: 'hbplus-auth-emulator',
+      sub: `emulator_${email.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+      email,
+      email_verified: true,
+      name: displayName,
+    });
+
+    const unsignedIdToken = `${header}.${payload}.`;
+    const credential = GoogleAuthProvider.credential(unsignedIdToken);
+    const userCredential = await signInWithCredential(auth, credential);
+    return await validateAndEnforceUser(userCredential.user);
   },
 
   /**

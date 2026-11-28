@@ -44,6 +44,31 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const signInWithEmulatorAccount = async (
+    email: string,
+    displayName?: string
+  ) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const authenticatedUser = await AuthService.signInWithEmulatorAccount(
+        email,
+        displayName
+      );
+      setUser(authenticatedUser);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Emulator authentication failed. Ensure Firebase Auth Emulator is running.';
+      setError(message);
+      setUser(null);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const signOut = async () => {
     setIsLoading(true);
     setError(null);
@@ -71,6 +96,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isLoading,
         error,
         signInWithGoogle,
+        signInWithEmulatorAccount,
         signOut,
         clearError,
       }}

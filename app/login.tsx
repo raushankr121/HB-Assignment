@@ -16,12 +16,14 @@ import {
   ResponsiveContainer,
 } from '../src/components';
 import { colors, spacing, borderRadius } from '../src/config/theme';
+import { IS_AUTH_EMULATOR_ENABLED } from '../src/config/firebase';
 import { useAuth } from '../src/context';
 
 export default function LoginScreen() {
   const router = useRouter();
   const {
     signInWithGoogle,
+    signInWithEmulatorAccount,
     isLoading,
     error,
     isAuthenticated,
@@ -39,6 +41,16 @@ export default function LoginScreen() {
     clearError();
     try {
       await signInWithGoogle();
+      router.replace('/dashboard');
+    } catch {
+      // Error is captured in AuthContext and displayed in the error banner
+    }
+  };
+
+  const handleEmulatorSignIn = async (email: string, displayName: string) => {
+    clearError();
+    try {
+      await signInWithEmulatorAccount(email, displayName);
       router.replace('/dashboard');
     } catch {
       // Error is captured in AuthContext and displayed in the error banner
@@ -122,6 +134,56 @@ export default function LoginScreen() {
                 Accounts from external domains (including personal @gmail.com or other organizations) will be automatically rejected.
               </Text>
             </View>
+
+            {/* Development-Only Firebase Auth Emulator Controls */}
+            {IS_AUTH_EMULATOR_ENABLED && (
+              <View style={styles.emulatorContainer}>
+                <View style={styles.emulatorHeader}>
+                  <Text style={styles.emulatorBadge}>DEVELOPMENT TESTING</Text>
+                  <Text style={styles.emulatorSubtitle}>
+                    Firebase Auth Emulator (localhost:9099)
+                  </Text>
+                </View>
+
+                <TouchableOpacity
+                  onPress={() =>
+                    handleEmulatorSignIn('employee@hbplus.fit', 'HBPLUS Employee')
+                  }
+                  disabled={isLoading}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test authorized employee@hbplus.fit account"
+                  style={[
+                    styles.emulatorButton,
+                    styles.emulatorButtonSuccess,
+                    isLoading && styles.emulatorButtonDisabled,
+                  ]}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.emulatorButtonSuccessText}>
+                    ✓ Test Authorized: employee@hbplus.fit
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() =>
+                    handleEmulatorSignIn('employee@gmail.com', 'External Gmail User')
+                  }
+                  disabled={isLoading}
+                  accessibilityRole="button"
+                  accessibilityLabel="Test unauthorized employee@gmail.com account"
+                  style={[
+                    styles.emulatorButton,
+                    styles.emulatorButtonDanger,
+                    isLoading && styles.emulatorButtonDisabled,
+                  ]}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.emulatorButtonDangerText}>
+                    ✕ Test Unauthorized: employee@gmail.com
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </Card>
 
           {/* Return to Landing Page */}
@@ -332,5 +394,62 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: colors.textMuted,
     textAlign: 'center',
+  },
+  emulatorContainer: {
+    marginTop: spacing.md,
+    padding: spacing.md,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+    borderRadius: borderRadius.md,
+    gap: spacing.xs + 2,
+  },
+  emulatorHeader: {
+    marginBottom: 4,
+  },
+  emulatorBadge: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#92400E',
+    letterSpacing: 0.8,
+  },
+  emulatorSubtitle: {
+    fontSize: 11,
+    color: '#B45309',
+    marginTop: 1,
+  },
+  emulatorButton: {
+    height: 40,
+    borderRadius: borderRadius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderWidth: 1,
+    ...Platform.select({
+      web: {
+        cursor: 'pointer',
+      },
+    }),
+  },
+  emulatorButtonSuccess: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#A7F3D0',
+  },
+  emulatorButtonDanger: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
+  emulatorButtonDisabled: {
+    opacity: 0.6,
+  },
+  emulatorButtonSuccessText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#065F46',
+  },
+  emulatorButtonDangerText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#991B1B',
   },
 });
