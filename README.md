@@ -166,7 +166,7 @@ If you do not own an `@hbplus.fit` Google Workspace account, you can test both a
    ```
 2. **Start the Auth Emulator** (in a separate terminal):
    ```bash
-   firebase emulators:start --only auth --project hb-plus-auth-b8fad
+   firebase emulators:start --only auth --project your-firebase-project-id
    ```
    The emulator will start on `localhost:9099`.
 3. **Enable Emulator Mode in `.env`**:
@@ -183,7 +183,7 @@ If you do not own an `@hbplus.fit` Google Workspace account, you can test both a
 ## 🛡️ Security Model & Backend Rules
 
 - **Client-Side Authorization**: Validates email format, domain `@hbplus.fit`, and Google verification status (`emailVerified: true`).
-- **Backend Firestore Enforcement**: Client-side route protection alone does not secure data. In [firestore.rules](file:///e:/HB+/firestore.rules), all read and write requests require a verified token ending in `@hbplus.fit`:
+- **Backend Firestore Enforcement**: Client-side route protection alone does not secure data. In [firestore.rules](file:///C:/HB/firestore.rules), all read and write requests require a verified token:
   ```javascript
   function isAuthorizedStaff() {
     return request.auth != null
